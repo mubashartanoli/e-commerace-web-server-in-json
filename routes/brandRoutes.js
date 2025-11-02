@@ -6,7 +6,26 @@ import isAdmin from "../midlewares/isAdmin.js"
 const router = express.Router();
 
 
-router.get('/getall',isAdmin,async(req,res)=>{
+router.get('/getall',isLogin,async(req,res)=>{
+      try{
+    const Brands = await Brand.find({})
+    res.status(200).json(Brands)
+  }catch(err){
+    console.log(err)
+  }
+})
+
+router.get('/getall/back',isAdmin,async(req,res)=>{
+      try{
+        // console.log('yess')
+    const Brands = await Brand.find({})
+    res.status(200).json(Brands)
+  }catch(err){
+    console.log(err)
+  }
+})
+
+router.get('/getall/brand',isAdmin,async(req,res)=>{
       try{
     const Brands = await Brand.find({})
     res.status(200).json(Brands)

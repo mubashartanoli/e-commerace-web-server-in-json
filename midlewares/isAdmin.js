@@ -16,7 +16,7 @@ return    res.status(500).json({ message: 'unauthorized user',status:false });
    const Token= authHeader.replace(`${BAREAR_TOKEN} `, '');
   jwt.verify(Token,JWT_SECRET,async (err, decoded) => {
   if (err && err.name === 'TokenExpiredError') {
-  
+  console.log('expired')
     return res.status(401).json({ message: 'expired token' });
   }
   if (err) {

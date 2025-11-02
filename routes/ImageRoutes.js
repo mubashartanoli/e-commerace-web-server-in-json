@@ -13,9 +13,10 @@ dotenv.config();
 
 
 
-router.post('/Upload/Image/Cloud',isAdmin,upload.array('images'),async(req,res)=>{
+router.post('/Upload/Image/Cloud',upload.array('images'),async(req,res)=>{
 try {
     const urls = [];
+
     for (const file of req.files) {
       const result = await new Promise((resolve, reject) => {
         cloudinary.uploader.upload_stream(

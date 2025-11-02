@@ -9,9 +9,13 @@ import isAdmin from "../midlewares/isAdmin.js"
 router.get('/getall',isAdmin,async(req,res)=>{
       try{
     const Sizes = await Size.find({})
+    if(!Size){
+      res.status(404)
+    }
     res.status(200).json(Sizes)
   }catch(err){
     console.log(err)
+    res.send(500)
   }
 })
 

@@ -741,6 +741,24 @@ router.get('/get/featured/products',isLogin, async (req, res) => {
 }   );
 
 
+router.get('/getProduct/back/:id', async (req, res) => {
+      const id =req.params.id;
+    //   console.log(id)
+    try {
+        // console.log(id)
+        const product = await Product.findById(id).populate('subCatagory').populate('catagory').populate('brand');
+        if(!product){res.status(404).json({
+         message:'Product Not Found',
+         status:false
+        })}
+        res.status(200).json({Product:product,status:true});
+    } catch (error) {
+
+        console.error(error);
+        res.status(500).json({ message: `they have some error to get product by ${id}: ${error}  `,status:false });
+    }
+
+}   );
 router.get('/getProduct/:id',isLogin, async (req, res) => {
       const id =req.params.id;
     //   console.log(id)
@@ -821,8 +839,7 @@ router.post('/create', async (req, res) => {
  countInStock,
 rating,
 size,
-color,
-Stock} = req.body;
+color} = req.body;
      const FindCatagory= await Catagory.findById(catagory);
      if(!FindCatagory){return res.status(404).send('invalid Category!')}
 
@@ -1012,6 +1029,81 @@ featured},
   }
 
 })
+
+router.get('/search/',async(req,res)=>{
+const searchRegex = req.query.q;
+  if (!searchRegex) {
+    return res.status(400).json({ message: 'Search query is required' });
+  }
+  console.log(searchRegex)
+  try {
+    const products = await Product.aggregate([
+      {
+        $lookup: {
+          from: 'brands',
+          localField: 'brand',
+          foreignField: '_id',
+          as: 'brand'
+        }
+      },
+      
+{
+  $lookup: {
+    from: 'catagories',
+    localField: 'catagory',
+    foreignField: '_id',
+    as: 'catagory'
+  }
+},
+{
+  $lookup: {
+    from: 'subcatagories',
+    localField: 'subCatagory',
+    foreignField: '_id',
+    as: 'subCatagory'
+  }
+},
+      {
+        $unwind: {
+    path: "$brand",
+    preserveNullAndEmptyArrays: true
+  }},
+  {
+  $unwind: {
+    path: "$catagory",
+    preserveNullAndEmptyArrays: true
+  }
+},
+{
+  $unwind: {
+    path: "$subCatagory",
+    preserveNullAndEmptyArrays: true
+  }
+},
+      {
+        $match: {
+          $or: [
+            { name: new RegExp(searchRegex, 'i') },
+            { discription: new RegExp(searchRegex, 'i') },
+            { 'brand.name': new RegExp(searchRegex, 'i') },
+            { 'catagory.name': new RegExp(searchRegex, 'i') },
+            { 'subCatagory.name': new RegExp(searchRegex, 'i') }
+          ]
+        }
+      }
+    ]);
+    if(products?.length<=0){
+return res.status(200).json({message:'Product Not Found',data:products,sucess:false});
+    }
+    res.status(200).json({data:products,sucess:true});
+  } catch (err) {
+    console.log(err)
+    res.status(500).json({ message: 'Error searching products' });
+  }
+});
+
+
+
 
 
 export default router;
